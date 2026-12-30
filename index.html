@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বাংলা সাহিত্য পাঠশালা | IBDP Bengali A Literature</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<style>
+  body{font-family:Inter,'Hind Siliguri',sans-serif;background:#FDFBF7;color:#1E293B;line-height:1.75}
+  .card{background:#fff;border-radius:6px 14px 14px 6px;border-left:4px solid #1E293B;box-shadow:0 2px 14px #0f172a12}
+  .pill{border:1px solid #CBD5E1;border-radius:99px;padding:2px 14px;background:#fff}
+  .pill[aria-pressed=true]{background:#D97706;border-color:#D97706;color:#0F172A;font-weight:600}
+  .badge{font-size:.75rem;background:#FEF3C7;color:#92400E;border-radius:4px;padding:0 8px}
+  :focus-visible{outline:3px solid #D97706;outline-offset:2px}
+  #view{animation:in .2s}@keyframes in{from{opacity:0}}
+  @media(prefers-reduced-motion:reduce){#view{animation:none}}
+  dialog::backdrop{background:#0f172a99}
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-20 bg-slate-900 text-white">
+  <div class="max-w-6xl mx-auto px-4 pt-3 flex flex-wrap gap-3 items-center justify-between">
+    <a href="#home" class="text-xl font-bold">বাংলা সাহিত্য পাঠশালা</a>
+    <input id="q" type="search" aria-label="অনুসন্ধান" placeholder="খুঁজুন: শিরোনাম, লেখক, ট্যাগ…" class="w-full sm:w-80 rounded-full px-4 py-1.5 text-slate-900">
+  </div>
+  <nav id="nav" class="max-w-6xl mx-auto px-4 flex gap-5 overflow-x-auto whitespace-nowrap"></nav>
+</header>
+<main id="view" class="max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
+<footer class="bg-slate-900 text-slate-300">
+  <div class="max-w-6xl mx-auto px-4 py-8 grid gap-4 sm:grid-cols-3">
+    <p>© <span id="yr"></span> [আপনার নাম / স্কুলের নাম]</p>
+    <p id="links" class="flex flex-wrap gap-x-4"></p>
+    <p>শিক্ষকের সঙ্গে যোগাযোগ ও মতামত:<br><a id="mail" class="text-amber-400 underline"></a></p>
+  </div>
+</footer>
+<dialog id="modal" class="rounded-xl p-6 w-[92%] max-w-md">
+  <h2 id="mt" class="text-lg font-bold"></h2>
+  <p id="mn" class="my-3"></p>
+  <form method="dialog"><button class="pill">বন্ধ করুন</button></form>
+</dialog>
+
+<script>
+/* ============================================================
+   আপনার সব তথ্য এই তালিকায়। নিচের কোডে হাত দেওয়ার দরকার নেই।
+   tab : profile | qb | hle | ee | books | io | kit
+   cat : ট্যাবের ভেতরের বিভাগ      level : "HL", "SL" বা "HL/SL"
+   type: "PDF" বা "Doc"             date : "YYYY-MM-DD" (সাম্প্রতিক আপলোডের জন্য)
+   url : Google Drive-এর শেয়ার লিংক
+   ============================================================ */
+const RESOURCES = [
+ {tab:"profile", name:"[আপনার নাম]", email:"teacher@example.com",
+  tagline:"পাঠ থেকে বিশ্লেষণে, অনুভব থেকে যুক্তিতে",
+  bio:"আমি IBDP Bengali A Literature পড়াই। (এখানে নিজের শিক্ষাগত যোগ্যতা, অভিজ্ঞতা ও পড়ানোর দর্শন লিখুন।)"},
+
+ // ---------- প্রশ্ন ব্যাংক ----------
+ {tab:"qb", cat:"Paper 1", level:"HL", type:"PDF", year:"2026", date:"2026-12-20", title:"Paper 1 অনুশীলন: অদেখা গদ্য ও কবিতা", desc:"দুটি অদেখা পাঠ ও নির্দেশক প্রশ্ন (নমুনা)।", tags:"কবিতা গদ্য guided analysis", note:"HL-এ দুটি পাঠেরই বিশ্লেষণ লিখতে হয়। সময় ধরে অনুশীলন করো।", url:"#"},
+ {tab:"qb", cat:"Paper 2", level:"HL/SL", type:"PDF", year:"2025", date:"2026-11-15", title:"Paper 2: তুলনামূলক প্রবন্ধের প্রশ্ন", desc:"দুটি সাহিত্যকর্মের তুলনার জন্য চারটি প্রশ্ন (নমুনা)।", tags:"comparative essay তুলনা", note:"একটি প্রশ্ন বেছে আগে রূপরেখা তৈরি করো।", url:"#"},
+ {tab:"qb", cat:"Practice Questions", level:"SL", type:"Doc", year:"2026", date:"2026-10-05", title:"চরিত্র ও বর্ণনাভঙ্গি: অনুশীলন প্রশ্ন", desc:"ছোটগল্প ও উপন্যাসভিত্তিক সংক্ষিপ্ত প্রশ্ন।", tags:"গল্প উপন্যাস practice", note:"প্রতিটি উত্তরে পাঠ থেকে প্রমাণ দাও।", url:"#"},
+
+ // ---------- HL Essay ----------
+ {tab:"hle", cat:"উপন্যাস", level:"HL", type:"PDF", year:"2026", date:"2026-12-10", title:"পথের পাঁচালী: প্রকৃতি ও শৈশব", author:"বিভূতিভূষণ বন্দ্যোপাধ্যায়", words:"1450", score:"নমুনা 16/20", desc:"মন্তব্য: যুক্তি স্পষ্ট; শেষাংশে বিশ্লেষণ আরও গভীর হতে পারে।", tags:"প্রকৃতি শৈশব", note:"গঠন লক্ষ করো, বাক্য নকল কোরো না।", url:"#"},
+ {tab:"hle", cat:"নাটক", level:"HL", type:"Doc", year:"2026", date:"2026-09-18", title:"রক্তকরবী: যন্ত্রসভ্যতা ও মুক্তি", author:"রবীন্দ্রনাথ ঠাকুর", words:"1380", score:"নমুনা 15/20", desc:"মন্তব্য: প্রতীকের ব্যবহার ভালোভাবে দেখানো হয়েছে।", tags:"প্রতীক symbolism", note:"নাট্যকৌশল নিয়ে আলোচনাটি দেখো।", url:"#"},
+ {tab:"hle", cat:"কবিতা", level:"HL", type:"PDF", year:"2025", date:"2026-08-02", title:"বনলতা সেন: সময় ও স্মৃতির চিত্রকল্প", author:"জীবনানন্দ দাশ", words:"1490", score:"নমুনা 17/20", desc:"মন্তব্য: চিত্রকল্পের সূক্ষ্ম পাঠ; ভূমিকা আরও সংক্ষিপ্ত হতে পারে।", tags:"চিত্রকল্প imagery", note:"HL Essay-র শব্দসীমা 1200–1500।", url:"#"},
+
+ // ---------- Extended Essay ----------
+ {tab:"ee", cat:"Category 1", type:"PDF", year:"2026", date:"2026-11-28", title:"ছোটগল্পে নারীর কণ্ঠস্বর", author:"রবীন্দ্রনাথ ঠাকুর", words:"3900", desc:"RQ: ‘স্ত্রীর পত্র’ গল্পে পত্ররীতি কীভাবে মৃণালের আত্মপ্রতিষ্ঠাকে প্রকাশ করে?", tags:"নারী ছোটগল্প", note:"প্রশ্নটি কত নির্দিষ্ট, তা খেয়াল করো।", url:"#"},
+ {tab:"ee", cat:"Category 1", type:"Doc", year:"2025", date:"2026-07-14", title:"উপন্যাসে নদী ও জীবিকা", author:"মানিক বন্দ্যোপাধ্যায়", words:"3850", desc:"RQ: ‘পদ্মা নদীর মাঝি’তে পদ্মা কীভাবে চরিত্রদের ভাগ্য নির্মাণ করে?", tags:"নদী সমাজ", note:"EE-র সর্বোচ্চ শব্দসীমা 4000।", url:"#"},
+ {tab:"ee", cat:"Category 1", type:"PDF", year:"2025", date:"2026-06-09", title:"বিদ্রোহের ভাষা", author:"কাজী নজরুল ইসলাম", words:"3700", desc:"RQ: ‘অগ্নিবীণা’য় পুরাণের ব্যবহার কীভাবে প্রতিবাদী কণ্ঠ গড়ে তোলে?", tags:"বিদ্রোহ পুরাণ কবিতা", note:"কয়েকটি নির্বাচিত কবিতায় মনোযোগ দাও।", url:"#"},
+
+ // ---------- গ্রন্থাবলী ----------
+ {tab:"books", cat:"কবিতা", type:"PDF", year:"1942", date:"2026-05-20", title:"বনলতা সেন", author:"জীবনানন্দ দাশ", desc:"আধুনিক বাংলা কবিতার গুরুত্বপূর্ণ কাব্যগ্রন্থ।", tags:"আধুনিক যুগ", note:"চিত্রকল্প ও সময়চেতনা নিয়ে নোট রাখো।", url:"#"},
+ {tab:"books", cat:"গল্প", type:"PDF", year:"1900–1926", date:"2026-05-18", title:"গল্পগুচ্ছ", author:"রবীন্দ্রনাথ ঠাকুর", desc:"মানবসম্পর্ক ও সমাজ নিয়ে ছোটগল্পের সংকলন।", tags:"রবীন্দ্রযুগ ছোটগল্প", note:"নির্ধারিত গল্পগুলো আগে পড়ো।", url:"#"},
+ {tab:"books", cat:"উপন্যাস", type:"PDF", year:"1936", date:"2026-05-15", title:"পদ্মা নদীর মাঝি", author:"মানিক বন্দ্যোপাধ্যায়", desc:"জেলেজীবনের সংগ্রাম ও স্বপ্নের উপন্যাস।", tags:"বাস্তববাদ সমাজ", note:"আঞ্চলিক ভাষার ব্যবহার লক্ষ করো।", url:"#"},
+ {tab:"books", cat:"নাটক", type:"Doc", year:"1965", date:"2026-05-12", title:"এবং ইন্দ্রজিৎ", author:"বাদল সরকার", desc:"মধ্যবিত্ত জীবনের একঘেয়েমি ও আত্মপরিচয়ের নাটক।", tags:"আধুনিক নাটক অস্তিত্ববাদ", note:"গঠনরীতি নিয়ে আলোচনা করো।", url:"#"},
+
+ // ---------- IO ও গাইডলাইন ----------
+ {tab:"io", cat:"IO", level:"HL/SL", type:"PDF", year:"2026", date:"2026-12-02", title:"Individual Oral পরিকল্পনা ছক", desc:"১০ মিনিট বক্তব্য ও ৫ মিনিট প্রশ্নোত্তরের প্রস্তুতি।", tags:"IO oral মৌখিক", note:"একটি মূল বাংলা রচনা ও একটি অনূদিত রচনার অংশ বেছে নাও।", url:"#"},
+ {tab:"io", cat:"Global Issues", level:"HL/SL", type:"Doc", year:"2026", date:"2026-10-22", title:"Global Issue বাছাই নির্দেশিকা", desc:"বিস্তৃত বিষয় থেকে নির্দিষ্ট global issue তৈরি।", tags:"সংস্কৃতি পরিচয় ক্ষমতা", note:"বিষয়টি দুটি পাঠেই স্পষ্ট থাকতে হবে।", url:"#"},
+ {tab:"io", cat:"Rubrics", level:"HL/SL", type:"PDF", year:"2026", date:"2026-04-10", title:"মূল্যায়ন মানদণ্ড: সহজ ভাষায়", desc:"Paper 1, Paper 2, IO ও HL Essay-র criteria সারাংশ।", tags:"rubric criteria portfolio", note:"চূড়ান্ত মানদণ্ডের জন্য বর্তমান অফিসিয়াল IB guide দেখো।", url:"#"},
+
+ // ---------- টুলকিট ----------
+ {tab:"kit", cat:"Exam Strategy", type:"PDF", year:"2026", date:"2026-12-27", title:"পরীক্ষার সময় ব্যবস্থাপনা", desc:"পড়া, পরিকল্পনা, লেখা ও সংশোধনে সময় ভাগ।", tags:"exam time সময়", note:"প্রতিটি উত্তরের শেষে সংশোধনের সময় রাখো।", url:"#"},
+ {tab:"kit", cat:"বাংলা টাইপিং", type:"Doc", year:"2026", date:"2026-03-08", title:"বাংলা টাইপিং শুরু করার নির্দেশিকা", desc:"Avro ও ইউনিকোড কীবোর্ড ব্যবহারের ধাপ।", tags:"typing Avro Unicode", note:"জমা দেওয়ার আগে যুক্তাক্ষর পরীক্ষা করো।", url:"#"},
+ {tab:"kit", cat:"Checklist", type:"PDF", year:"2026", date:"2026-02-01", title:"প্রবন্ধ জমার আগে চেকলিস্ট", desc:"শব্দসংখ্যা, উদ্ধৃতি, গ্রন্থপঞ্জি ও বানান যাচাই।", tags:"checklist portfolio", note:"Learner Portfolio-তেও অগ্রগতি লিখে রাখো।", url:"#"}
+];
+
+const TABS={home:["হোম","house"],qb:["প্রশ্ন ব্যাংক","file-question","question-bank"],hle:["HL Essay স্যাম্পল","pen-line","hl-essay"],ee:["EE স্যাম্পল","graduation-cap","ee-samples"],books:["সহায়ক গ্রন্থাবলী","library","books"],io:["IO ও গাইডলাইন","mic","io-guides"],kit:["টুলকিট ও টিপস","wrench","toolkit"]};
+const slug=k=>TABS[k][2]||k;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFC").toLowerCase();
+let data=RESOURCES, tab="home", filter="All", year="All", level="All", shown=[];
+
+const items=()=>data.filter(r=>r.tab!=="profile");
+const levelOk=(r,l)=>(r.level||"").includes(l);
+
+function card(r){
+  const i=shown.push(r)-1, url=/^(https?:\/\/|#)/.test(r.url)?r.url:"#";
+  const badges=[TABS[r.tab]?.[0],r.cat,r.level,r.type,r.year,r.words&&r.words+" words",r.score].filter(Boolean);
+  return `<article class="card p-5 flex flex-col gap-2">
+  <div class="flex flex-wrap gap-1">${badges.map(b=>`<span class="badge">${esc(b)}</span>`).join("")}</div>
+  <h3 class="text-lg font-bold leading-snug">${esc(r.title)}</h3>
+  ${r.author?`<p class="text-sm text-slate-500">${esc(r.author)}</p>`:""}
+  <p class="text-slate-600">${esc(r.desc)}</p>
+  <div class="mt-auto flex gap-2 pt-2">
+   <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-lg bg-slate-900 text-white py-2">দেখুন / ডাউনলোড করুন</a>
+   <button data-note="${i}" aria-label="শিক্ষকের নোট" class="border rounded-lg px-3"><i data-lucide="info"></i></button>
+  </div></article>`;
+}
+const grid=list=>list.length?`<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${list.map(card).join("")}</div>`:`<p>কিছু পাওয়া যায়নি। অন্য শব্দ বা ফিল্টার দিয়ে চেষ্টা করুন।</p>`;
+const pills=(name,list,now)=>`<div class="flex flex-wrap gap-2 mb-3">${list.map(v=>`<button class="pill" data-${name}="${esc(v)}" aria-pressed="${v===now}">${esc(v)}</button>`).join("")}</div>`;
+const h=t=>`<h2 class="text-2xl font-bold mb-4">${t}</h2>`;
+
+function home(){
+  const p=data.find(r=>r.tab==="profile"), all=items(), n=k=>all.filter(r=>r.tab===k).length;
+  const latest=[...all].sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,3);
+  return `<section class="border-l-4 border-amber-600 pl-5 sm:pl-10 py-6 mb-10">
+    <h1 class="text-3xl sm:text-5xl font-bold leading-snug max-w-3xl">${esc(p.tagline)}</h1>
+    <p class="mt-3 text-slate-600">IBDP Bengali A Literature-এর শিক্ষার্থীদের জন্য বিনামূল্যের পাঠসহায়ক ভান্ডার।</p>
+    <p class="mt-5 max-w-2xl"><strong>${esc(p.name)}</strong><br>${esc(p.bio)}</p></section>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">${[["মোট রিসোর্স",all.length],["প্রশ্নপত্র",n("qb")],["নমুনা প্রবন্ধ",n("hle")+n("ee")],["সহায়ক বই",n("books")]].map(([l,v])=>`<div class="bg-white rounded-xl p-4 shadow-sm"><b class="text-3xl text-amber-600">${v}</b><p>${l}</p></div>`).join("")}</div>
+  ${h("সাম্প্রতিক আপলোড")}${grid(latest)}
+  <div class="mt-10">${h("বিভাগসমূহ")}<div class="grid grid-cols-2 md:grid-cols-3 gap-4">${Object.keys(TABS).slice(1).map(k=>`<a href="#${slug(k)}" class="rounded-xl bg-slate-900 text-white p-5 flex gap-3 items-center"><i data-lucide="${TABS[k][1]}" class="text-amber-500 shrink-0"></i>${TABS[k][0]}</a>`).join("")}</div></div>`;
+}
+
+function render(){
+  shown=[];
+  const q=norm($("#q").value.trim());
+  const hay=r=>norm([r.title,r.desc,r.author,r.tags,r.cat,r.level,r.type,r.year,TABS[r.tab]?.[0]].join(" "));
+  let html;
+  if(tab==="home" && !q) html=home();
+  else{
+    let list=items().filter(r=>(tab==="home"||r.tab===tab) && q.split(/\s+/).every(w=>hay(r).includes(w)));
+    let bar="";
+    if(tab!=="home"){
+      const cats=[...new Set(items().filter(r=>r.tab===tab).map(r=>r.cat))];
+      const extra=["qb","hle","io"].includes(tab)?["HL","SL"]:[];
+      bar=pills("filter",["All",...new Set([...cats,...(tab==="qb"?[]:extra),"PDF","Doc"])],filter);
+      if(tab==="qb") bar+=`<p class="text-sm">Level</p>`+pills("level",["All","HL","SL"],level)+`<p class="text-sm">Year</p>`+pills("year",["All",...new Set(items().filter(r=>r.tab==="qb").map(r=>String(r.year)).sort().reverse())],year);
+      list=list.filter(r=>filter==="All"||r.cat===filter||r.type===filter||levelOk(r,filter));
+      if(tab==="qb") list=list.filter(r=>(level==="All"||levelOk(r,level))&&(year==="All"||String(r.year)===year));
+    }
+    html=h(tab==="home"?"অনুসন্ধানের ফল":TABS[tab][0])+(q&&tab!=="home"?`<button id="everywhere" class="pill mb-3">সব বিভাগে খুঁজুন</button>`:"")+bar+grid(list);
+  }
+  $("#view").innerHTML=html;
+  lucide.createIcons();
+}
+
+function route(){
+  const hash=location.hash.slice(1);
+  tab=Object.keys(TABS).find(k=>slug(k)===hash)||"home";
+  filter=year=level="All";
+  $("#nav").innerHTML=Object.keys(TABS).map(k=>`<a href="#${slug(k)}" class="py-3 border-b-4 ${k===tab?"border-amber-500 text-amber-400":"border-transparent"}" ${k===tab?'aria-current="page"':""}>${TABS[k][0]}</a>`).join("");
+  render(); scrollTo(0,0);
+}
+
+$("#q").addEventListener("input",render);
+addEventListener("hashchange",route);
+$("#view").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const d=b.dataset;
+  if(d.note!==undefined){const r=shown[d.note];$("#mt").textContent=r.title;$("#mn").textContent=r.note||"কোনো অতিরিক্ত নোট নেই।";$("#modal").showModal();return;}
+  if(b.id==="everywhere"){const v=$("#q").value;location.hash="home";setTimeout(()=>{$("#q").value=v;render();});return;}
+  if(d.filter) filter=d.filter;
+  if(d.level) level=d.level;
+  if(d.year) year=d.year;
+  render();
+});
+
+/* ============================================================
+   ভবিষ্যতে Google Sheet থেকে তথ্য আনতে:
+   1) Sheet-এর প্রথম সারিতে লিখুন: tab,cat,level,type,year,date,title,author,words,score,desc,tags,note,url
+   2) File > Share > Publish to web > CSV বেছে লিংক কপি করুন
+   3) নিচের লাইনগুলোর শুরুর // মুছে দিন এবং লিংক বসান
+
+// async function loadFromSheet(csvUrl){
+//   try{
+//     const res = await fetch(csvUrl);
+//     if(!res.ok) throw new Error(res.status);
+//     const text = await res.text();
+//     const rows = [[]]; let cell = "", quoted = false;
+//     for(let i=0;i<text.length;i++){
+//       const c = text[i];
+//       if(quoted){ if(c=='"' && text[i+1]=='"'){cell+='"';i++;} else if(c=='"') quoted=false; else cell+=c; }
+//       else if(c=='"') quoted=true;
+//       else if(c==',' || c=='\n'){ rows.at(-1).push(cell); cell=""; if(c=='\n') rows.push([]); }
+//       else if(c!='\r') cell+=c;
+//     }
+//     rows.at(-1).push(cell);
+//     const head = rows.shift().map(x=>x.trim());
+//     const list = rows.map(r=>Object.fromEntries(head.map((k,i)=>[k,(r[i]||"").trim()]))).filter(r=>r.title && TABS[r.tab]);
+//     data = [RESOURCES.find(r=>r.tab==="profile"), ...list];
+//     render();
+//   }catch(err){ console.warn("Sheet লোড হয়নি, ভেতরের তথ্য দেখানো হচ্ছে।", err); }
+// }
+// loadFromSheet("এখানে-আপনার-CSV-লিংক");
+   ============================================================ */
+
+const me=RESOURCES.find(r=>r.tab==="profile");
+$("#mail").textContent=me.email; $("#mail").href="mailto:"+me.email;
+$("#yr").textContent=new Date().getFullYear();
+$("#links").innerHTML=Object.keys(TABS).map(k=>`<a href="#${slug(k)}">${TABS[k][0]}</a>`).join("");
+route();
+</script>
+</body>
+</html>
